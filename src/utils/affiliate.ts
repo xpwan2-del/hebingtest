@@ -60,7 +60,7 @@ const ensureVisitorKey = () => {
     return next
 }
 
-const resolveQueryCode = (route: RouteLocationNormalizedLoaded | RouteLocationNormalized) => {
+export const resolveAffiliateCodeFromRoute = (route: RouteLocationNormalizedLoaded | RouteLocationNormalized) => {
     const raw = Array.isArray(route.query.aff) ? route.query.aff[0] : route.query.aff
     if (!raw) return ''
     return normalizeAffiliateCode(String(raw))
@@ -84,7 +84,7 @@ export const clearAffiliateCode = () => {
 }
 
 export const captureAffiliateFromRoute = async (route: RouteLocationNormalizedLoaded | RouteLocationNormalized) => {
-    const code = resolveQueryCode(route)
+    const code = resolveAffiliateCodeFromRoute(route)
     if (!code) return
 
     writeAttribution(code)

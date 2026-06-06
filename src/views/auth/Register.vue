@@ -247,7 +247,7 @@ import type { CaptchaPayload } from '../../api'
 import ImageCaptcha from '../../components/captcha/ImageCaptcha.vue'
 import TurnstileCaptcha from '../../components/captcha/TurnstileCaptcha.vue'
 import { useFormValidation, getPasswordStrength } from '../../composables/useFormValidation'
-import { getAffiliateCode, getAffiliateVisitorKey } from '../../utils/affiliate'
+import { clearAffiliateCode, getAffiliateCode, getAffiliateVisitorKey, resolveAffiliateCodeFromRoute } from '../../utils/affiliate'
 import { captureAgentInviteFromRoute, checkAgentInviteCode, clearAgentInviteCode, getAgentInviteCode } from '../../utils/affiliateInvite'
 
 const router = useRouter()
@@ -436,11 +436,15 @@ const performRegister = async () => {
   error.value = ''
   const currentEmail = registrationEmail.value
   const agentInvite = agentInviteCode.value
-  const affiliateCode = getAffiliateCode()
-  if (agentInvite && affiliateCode) {
+  const routeAffiliateCode = resolveAffiliateCodeFromRoute(route)
+  if (agentInvite && routeAffiliateCode) {
     error.value = t('auth.register.errors.agentInviteAffiliateConflict')
     return
   }
+  if (agentInvite) {
+    clearAffiliateCode()
+  }
+  const affiliateCode = agentInvite ? '' : getAffiliateCode()
   if (agentInvite) {
     try {
       const valid = await checkAgentInviteCode(agentInvite)
@@ -481,6 +485,9 @@ const handleRegister = debounceAsync(performRegister, 200)
 
 onMounted(async () => {
   agentInviteCode.value = captureAgentInviteFromRoute(route) || getAgentInviteCode()
+  if (agentInviteCode.value && !resolveAffiliateCodeFromRoute(route)) {
+    clearAffiliateCode()
+  }
   await appStore.loadConfig(true)
 })
 </script>
