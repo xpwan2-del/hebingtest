@@ -36,6 +36,7 @@ export { userProfileAPI } from './user'
 export { userOrderAPI, guestOrderAPI, paymentAPI } from './order'
 export { walletAPI, giftCardAPI } from './wallet'
 export { affiliateAPI } from './affiliate'
+export { analyticsAPI } from './analytics'
 export { apiCredentialAPI } from './credential'
 
 // Default export for backward compatibility

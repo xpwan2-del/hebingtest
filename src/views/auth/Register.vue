@@ -32,6 +32,11 @@
         </div>
 
         <form class="theme-auth-form" @submit.prevent="handleRegister">
+          <div v-if="agentInviteCode" class="rounded-xl border theme-surface-soft px-4 py-3 text-sm theme-text-secondary">
+            {{ t('auth.register.agentInviteHint') }}：
+            <span class="font-mono theme-text-primary">{{ agentInviteCode }}</span>
+          </div>
+
           <div>
             <label class="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] theme-text-muted">
               <svg class="w-3.5 h-3.5 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -233,7 +238,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useUserAuthStore } from '../../stores/userAuth'
 import { useI18n } from 'vue-i18n'
 import { debounceAsync } from '../../utils/debounce'
@@ -242,8 +247,11 @@ import type { CaptchaPayload } from '../../api'
 import ImageCaptcha from '../../components/captcha/ImageCaptcha.vue'
 import TurnstileCaptcha from '../../components/captcha/TurnstileCaptcha.vue'
 import { useFormValidation, getPasswordStrength } from '../../composables/useFormValidation'
+import { getAffiliateCode, getAffiliateVisitorKey } from '../../utils/affiliate'
+import { captureAgentInviteFromRoute, checkAgentInviteCode, clearAgentInviteCode, getAgentInviteCode } from '../../utils/affiliateInvite'
 
 const router = useRouter()
+const route = useRoute()
 const userAuthStore = useUserAuthStore()
 const appStore = useAppStore()
 const { t } = useI18n()
@@ -260,6 +268,7 @@ const password = ref('')
 const showPassword = ref(false)
 const code = ref('')
 const agreed = ref(false)
+const agentInviteCode = ref('')
 
 const passwordStrength = computed(() => getPasswordStrength(password.value))
 const error = ref('')
@@ -426,6 +435,24 @@ const performSendCode = async () => {
 const performRegister = async () => {
   error.value = ''
   const currentEmail = registrationEmail.value
+  const agentInvite = agentInviteCode.value
+  const affiliateCode = getAffiliateCode()
+  if (agentInvite && affiliateCode) {
+    error.value = t('auth.register.errors.agentInviteAffiliateConflict')
+    return
+  }
+  if (agentInvite) {
+    try {
+      const valid = await checkAgentInviteCode(agentInvite)
+      if (!valid) {
+        error.value = t('auth.register.errors.agentInviteInvalid')
+        return
+      }
+    } catch {
+      error.value = t('auth.register.errors.agentInviteInvalid')
+      return
+    }
+  }
   if (!formValidation.validateAll({ email: currentEmail, password: password.value })) return
   if (emailVerificationEnabled.value && !code.value) return
   if (!agreed.value) {
@@ -438,7 +465,11 @@ const performRegister = async () => {
       password: password.value,
       code: emailVerificationEnabled.value ? code.value : '',
       agreement_accepted: agreed.value,
+      agent_invite: agentInvite || undefined,
+      affiliate_code: !agentInvite ? affiliateCode || undefined : undefined,
+      affiliate_visitor_key: !agentInvite && affiliateCode ? getAffiliateVisitorKey() || undefined : undefined,
     })
+    if (agentInvite) clearAgentInviteCode()
     router.push('/me/orders')
   } catch (err: any) {
     error.value = err.message || t('auth.register.errors.registerFailed')
@@ -449,6 +480,7 @@ const handleSendCode = debounceAsync(performSendCode, 200)
 const handleRegister = debounceAsync(performRegister, 200)
 
 onMounted(async () => {
+  agentInviteCode.value = captureAgentInviteFromRoute(route) || getAgentInviteCode()
   await appStore.loadConfig(true)
 })
 </script>

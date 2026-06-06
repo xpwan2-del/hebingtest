@@ -1,9 +1,9 @@
 import { api, userApi } from './client'
-import type { TelegramAuthPayload, TelegramMiniAppAuthPayload } from './types'
+import type { TelegramAuthPayload, TelegramMiniAppAuthPayload, UserRegisterPayload } from './types'
 
 export const userAuthAPI = {
     sendVerifyCode: (data: any) => userApi.post('/auth/send-verify-code', data),
-    register: (data: any) => userApi.post('/auth/register', data),
+    register: (data: UserRegisterPayload) => userApi.post('/auth/register', data),
     login: (data: any) => userApi.post('/auth/login', data),
     verify2FA: (data: { challenge_token: string; code?: string; recovery_code?: string }) =>
         userApi.post('/auth/login/verify-2fa', data),

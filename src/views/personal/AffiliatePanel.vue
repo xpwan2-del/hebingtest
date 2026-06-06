@@ -59,14 +59,7 @@
 
       <div v-else class="rounded-xl border border-dashed theme-surface-soft p-5">
         <p class="text-sm theme-text-muted">{{ t('personalCenter.affiliate.notOpened') }}</p>
-        <button
-          type="button"
-          :disabled="opening"
-          class="mt-4 inline-flex items-center rounded-xl theme-btn-primary px-4 py-2 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60"
-          @click="openAffiliate"
-        >
-          {{ opening ? t('personalCenter.affiliate.opening') : t('personalCenter.affiliate.openButton') }}
-        </button>
+        <p class="mt-3 text-sm theme-text-secondary">{{ t('personalCenter.affiliate.agentInviteOnly') }}</p>
       </div>
     </div>
 
@@ -301,7 +294,6 @@ const { t } = useI18n()
 const appStore = useAppStore()
 
 const loading = ref(true)
-const opening = ref(false)
 const submittingWithdraw = ref(false)
 const commissionsLoading = ref(false)
 const withdrawsLoading = ref(false)
@@ -431,27 +423,6 @@ const initialize = async () => {
   await loadDashboard()
   await reloadOpenedData()
   loading.value = false
-}
-
-const openAffiliate = async () => {
-  opening.value = true
-  panelAlert.value = null
-  try {
-    await affiliateAPI.open()
-    await loadDashboard()
-    await reloadOpenedData()
-    panelAlert.value = {
-      level: 'success',
-      message: t('personalCenter.affiliate.openSuccess'),
-    }
-  } catch (err: any) {
-    panelAlert.value = {
-      level: 'error',
-      message: err?.message || t('personalCenter.affiliate.errors.openFailed'),
-    }
-  } finally {
-    opening.value = false
-  }
 }
 
 const handleApplyWithdraw = async () => {

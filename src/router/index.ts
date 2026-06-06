@@ -3,6 +3,7 @@ import { useUserAuthStore } from '../stores/userAuth'
 import { useAppStore } from '../stores/app'
 import { useTelegramMiniAppStore } from '../stores/telegramMiniApp'
 import { captureAffiliateFromRoute } from '../utils/affiliate'
+import { trackSiteVisit } from '../utils/analytics'
 
 type RouteComponentLoader = () => Promise<unknown>
 
@@ -327,9 +328,10 @@ router.beforeEach(async (to, _from, next) => {
 })
 
 // Update SEO on route change
-router.afterEach(() => {
+router.afterEach((to) => {
     const appStore = useAppStore()
     const telegramMiniAppStore = useTelegramMiniAppStore()
+    void trackSiteVisit(to)
     appStore.applySEO()
     telegramMiniAppStore.syncRouteBackButton(router.currentRoute.value.path, () => {
         if (window.history.length > 1) {

@@ -4,6 +4,7 @@ import type { AffiliateWithdrawApplyPayload } from './types'
 export const affiliateAPI = {
     trackClick: (data: { affiliate_code: string; visitor_key?: string; landing_path?: string; referrer?: string }) =>
         api.post('/public/affiliate/click', data),
+    checkInviteCode: (code: string) => api.get(`/public/affiliate-invite-codes/${encodeURIComponent(code)}/check`),
     open: () => userApi.post('/affiliate/open'),
     dashboard: () => userApi.get('/affiliate/dashboard'),
     reportSummary: (params?: any) => userApi.get('/affiliate/report/summary', { params }),

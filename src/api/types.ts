@@ -70,6 +70,16 @@ export interface TelegramMiniAppAuthPayload {
     init_data: string
 }
 
+export interface UserRegisterPayload {
+    email: string
+    password: string
+    code?: string
+    agreement_accepted: boolean
+    agent_invite?: string
+    affiliate_code?: string
+    affiliate_visitor_key?: string
+}
+
 export interface TelegramBindingData {
     bound: boolean
     provider?: string
@@ -196,6 +206,9 @@ export interface AffiliateReportSummary {
     withdrawn_commission: string
     rejected_commission: string
     valid_order_count: number
+    customer_count?: number
+    new_customer_order_count?: number
+    repeat_customer_order_count?: number
     click_count: number
     conversion_rate: string
     average_commission: string
