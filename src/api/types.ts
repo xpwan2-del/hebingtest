@@ -185,6 +185,72 @@ export interface AffiliateCommissionData {
     }>
 }
 
+export interface AffiliateReportSummary {
+    affiliate_code?: string
+    promotion_url?: string
+    total_sales_amount?: string
+    commission_base_amount: string
+    total_commission: string
+    available_commission: string
+    pending_commission: string
+    withdrawn_commission: string
+    rejected_commission: string
+    valid_order_count: number
+    click_count: number
+    conversion_rate: string
+    average_commission: string
+    average_commission_rate: string
+}
+
+export interface AffiliateReportTrendPoint {
+    date: string
+    commission_amount: string
+}
+
+export interface AffiliateReportSourceBreakdown {
+    source: string
+    label: string
+    sales_amount: string
+    commission_amount: string
+}
+
+export interface AffiliateReportCommissionItem {
+    id?: number
+    order_item_id?: number
+    product_id: number
+    product_title?: Record<string, string>
+    sku_snapshot?: { spec_values?: Record<string, unknown>; sku_code?: string; [key: string]: unknown }
+    quantity: number
+    base_amount: string
+    rate_percent: string
+    commission_amount: string
+    source_type: string
+    source_label: string
+}
+
+export interface AffiliateReportCommissionData {
+    id: number
+    order_id: number
+    order_no: string
+    buyer_masked: string
+    order_total_amount: string
+    base_amount: string
+    rate_percent: string
+    commission_amount: string
+    source_type: string
+    source_label: string
+    status: string
+    created_at: string
+    available_at?: string
+    commission_items?: AffiliateReportCommissionItem[]
+}
+
+export interface AffiliateReportData {
+    summary: AffiliateReportSummary
+    trend: AffiliateReportTrendPoint[]
+    source_breakdown: AffiliateReportSourceBreakdown[]
+}
+
 export interface AffiliateWithdrawData {
     id: number
     amount: string

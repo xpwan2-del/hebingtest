@@ -6,6 +6,8 @@ export const affiliateAPI = {
         api.post('/public/affiliate/click', data),
     open: () => userApi.post('/affiliate/open'),
     dashboard: () => userApi.get('/affiliate/dashboard'),
+    reportSummary: (params?: any) => userApi.get('/affiliate/report/summary', { params }),
+    reportCommissions: (params?: any) => userApi.get('/affiliate/report/commissions', { params }),
     commissions: (params?: any) => userApi.get('/affiliate/commissions', { params }),
     withdraws: (params?: any) => userApi.get('/affiliate/withdraws', { params }),
     applyWithdraw: (data: AffiliateWithdrawApplyPayload) =>

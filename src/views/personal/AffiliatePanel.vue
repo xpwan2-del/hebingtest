@@ -70,6 +70,8 @@
       </div>
     </div>
 
+    <AffiliateReportSection v-if="dashboard?.opened" />
+
     <div v-if="dashboard?.opened" class="theme-personal-card">
       <h3 class="text-lg font-bold theme-text-primary">{{ t('personalCenter.affiliate.withdrawTitle') }}</h3>
       <p class="mt-1 text-sm theme-text-muted">{{ t('personalCenter.affiliate.withdrawSubtitle') }}</p>
@@ -293,6 +295,7 @@ import {
 } from '../../constants/affiliate'
 import { useAppStore } from '../../stores/app'
 import { pageAlertClass, type PageAlert } from '../../utils/alerts'
+import AffiliateReportSection from './affiliate/AffiliateReportSection.vue'
 
 const { t } = useI18n()
 const appStore = useAppStore()
