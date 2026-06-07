@@ -20,6 +20,8 @@ export type {
     WalletRechargeOrderData,
     WalletRechargeResult,
     GiftCardRedeemResult,
+    AffiliateAgentApplicationData,
+    AffiliateAgentApplicationPayload,
     AffiliateDashboardData,
     AffiliateCommissionData,
     AffiliateWithdrawData,

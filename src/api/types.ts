@@ -168,6 +168,23 @@ export interface AffiliateDashboardData {
     withdrawn_commission: string
 }
 
+export interface AffiliateAgentApplicationData {
+    id: number
+    user_id: number
+    email: string
+    phone: string
+    message: string
+    status: string
+    admin_note?: string
+    created_at: string
+    updated_at: string
+}
+
+export interface AffiliateAgentApplicationPayload {
+    phone: string
+    message?: string
+}
+
 export interface AffiliateCommissionData {
     id: number
     commission_type: string

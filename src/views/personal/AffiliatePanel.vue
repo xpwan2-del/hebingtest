@@ -58,8 +58,62 @@
       </template>
 
       <div v-else class="rounded-xl border border-dashed theme-surface-soft p-5">
-        <p class="text-sm theme-text-muted">{{ t('personalCenter.affiliate.notOpened') }}</p>
-        <p class="mt-3 text-sm theme-text-secondary">{{ t('personalCenter.affiliate.agentInviteOnly') }}</p>
+        <div class="max-w-2xl">
+          <h3 class="text-lg font-bold theme-text-primary">{{ t('personalCenter.affiliate.applyTitle') }}</h3>
+          <p class="mt-2 text-sm theme-text-secondary">{{ t('personalCenter.affiliate.applyDescription') }}</p>
+        </div>
+
+        <div v-if="agentApplication?.id" class="mt-5 rounded-xl border theme-surface-muted p-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="text-sm font-semibold theme-text-primary">{{ t('personalCenter.affiliate.applicationStatusTitle') }}</span>
+            <span class="theme-badge px-2.5 py-1 text-xs font-semibold" :class="agentApplicationStatusClass(agentApplication.status)">
+              {{ agentApplicationStatusLabel(agentApplication.status) }}
+            </span>
+          </div>
+          <div class="mt-3 grid grid-cols-1 gap-3 text-sm md:grid-cols-2">
+            <div>
+              <div class="text-xs theme-text-muted">{{ t('personalCenter.affiliate.applyPhoneLabel') }}</div>
+              <div class="mt-1 theme-text-primary">{{ agentApplication.phone || '-' }}</div>
+            </div>
+            <div>
+              <div class="text-xs theme-text-muted">{{ t('personalCenter.affiliate.applicationTime') }}</div>
+              <div class="mt-1 theme-text-primary">{{ formatDate(agentApplication.created_at) }}</div>
+            </div>
+          </div>
+          <div v-if="agentApplication.admin_note" class="mt-3 text-sm theme-text-secondary">
+            {{ agentApplication.admin_note }}
+          </div>
+        </div>
+
+        <form v-if="!agentApplication || agentApplication.status === 'rejected'" class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)_auto]" @submit.prevent="handleApplyAgent">
+          <div>
+            <label class="mb-2 block text-sm font-medium theme-text-secondary">{{ t('personalCenter.affiliate.applyPhoneLabel') }}</label>
+            <input
+              v-model.trim="agentApplicationForm.phone"
+              type="tel"
+              class="w-full form-input-lg"
+              :placeholder="t('personalCenter.affiliate.applyPhonePlaceholder')"
+            />
+          </div>
+          <div>
+            <label class="mb-2 block text-sm font-medium theme-text-secondary">{{ t('personalCenter.affiliate.applyMessageLabel') }}</label>
+            <input
+              v-model.trim="agentApplicationForm.message"
+              type="text"
+              class="w-full form-input-lg"
+              :placeholder="t('personalCenter.affiliate.applyMessagePlaceholder')"
+            />
+          </div>
+          <div class="flex items-end">
+            <button
+              type="submit"
+              :disabled="submittingApplication"
+              class="inline-flex h-11 w-full items-center justify-center rounded-xl theme-btn-primary px-5 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 md:w-auto"
+            >
+              {{ submittingApplication ? t('personalCenter.affiliate.applying') : t('personalCenter.affiliate.applySubmit') }}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
 
@@ -276,7 +330,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { affiliateAPI, type AffiliateCommissionData, type AffiliateDashboardData, type AffiliateWithdrawData } from '../../api'
+import { affiliateAPI, type AffiliateAgentApplicationData, type AffiliateCommissionData, type AffiliateDashboardData, type AffiliateWithdrawData } from '../../api'
 import {
   AFFILIATE_COMMISSION_STATUS_AVAILABLE,
   AFFILIATE_COMMISSION_STATUS_PENDING_CONFIRM,
@@ -295,9 +349,11 @@ const appStore = useAppStore()
 
 const loading = ref(true)
 const submittingWithdraw = ref(false)
+const submittingApplication = ref(false)
 const commissionsLoading = ref(false)
 const withdrawsLoading = ref(false)
 const dashboard = ref<AffiliateDashboardData | null>(null)
+const agentApplication = ref<AffiliateAgentApplicationData | null>(null)
 const panelAlert = ref<PageAlert | null>(null)
 
 const commissions = ref<AffiliateCommissionData[]>([])
@@ -341,6 +397,11 @@ const withdrawForm = reactive({
   account: '',
 })
 
+const agentApplicationForm = reactive({
+  phone: '',
+  message: '',
+})
+
 const channelOptions = computed(() => {
   const channels = appStore.config?.affiliate?.withdraw_channels
   if (!Array.isArray(channels)) return []
@@ -376,6 +437,16 @@ const loadDashboard = async () => {
       level: 'error',
       message: err?.message || t('personalCenter.affiliate.errors.loadFailed'),
     }
+  }
+}
+
+const loadAgentApplication = async () => {
+  try {
+    const response = await affiliateAPI.agentApplication()
+    const data = response.data.data as AffiliateAgentApplicationData | undefined
+    agentApplication.value = data?.id ? data : null
+  } catch {
+    agentApplication.value = null
   }
 }
 
@@ -421,8 +492,46 @@ const initialize = async () => {
   panelAlert.value = null
   await appStore.loadConfig()
   await loadDashboard()
-  await reloadOpenedData()
+  if (dashboard.value?.opened) {
+    await reloadOpenedData()
+  } else {
+    await loadAgentApplication()
+  }
   loading.value = false
+}
+
+const handleApplyAgent = async () => {
+  panelAlert.value = null
+  if (!agentApplicationForm.phone.trim()) {
+    panelAlert.value = {
+      level: 'warning',
+      message: t('personalCenter.affiliate.errors.applyPhoneRequired'),
+    }
+    return
+  }
+
+  submittingApplication.value = true
+  try {
+    const response = await affiliateAPI.applyAgent({
+      phone: agentApplicationForm.phone.trim(),
+      message: agentApplicationForm.message.trim() || undefined,
+    })
+    const data = response.data.data as AffiliateAgentApplicationData | undefined
+    agentApplication.value = data?.id ? data : null
+    agentApplicationForm.phone = ''
+    agentApplicationForm.message = ''
+    panelAlert.value = {
+      level: 'success',
+      message: t('personalCenter.affiliate.applySuccess'),
+    }
+  } catch (err: any) {
+    panelAlert.value = {
+      level: 'error',
+      message: err?.message || t('personalCenter.affiliate.errors.applyFailed'),
+    }
+  } finally {
+    submittingApplication.value = false
+  }
 }
 
 const handleApplyWithdraw = async () => {
@@ -516,6 +625,20 @@ const withdrawStatusClass = (status?: string) => {
   if (status === AFFILIATE_WITHDRAW_STATUS_PENDING_REVIEW) return 'theme-badge-warning'
   if (status === AFFILIATE_WITHDRAW_STATUS_REJECTED) return 'theme-badge-neutral'
   if (status === AFFILIATE_WITHDRAW_STATUS_PAID) return 'theme-badge-success'
+  return 'theme-badge-neutral'
+}
+
+const agentApplicationStatusLabel = (status?: string) => {
+  if (status === 'pending') return t('personalCenter.affiliate.applicationStatus.pending')
+  if (status === 'contacted') return t('personalCenter.affiliate.applicationStatus.contacted')
+  if (status === 'rejected') return t('personalCenter.affiliate.applicationStatus.rejected')
+  return status || '-'
+}
+
+const agentApplicationStatusClass = (status?: string) => {
+  if (status === 'pending') return 'theme-badge-warning'
+  if (status === 'contacted') return 'theme-badge-info'
+  if (status === 'rejected') return 'theme-badge-neutral'
   return 'theme-badge-neutral'
 }
 

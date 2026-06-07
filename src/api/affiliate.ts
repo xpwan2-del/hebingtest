@@ -1,5 +1,5 @@
 import { api, userApi } from './client'
-import type { AffiliateWithdrawApplyPayload } from './types'
+import type { AffiliateAgentApplicationPayload, AffiliateWithdrawApplyPayload } from './types'
 
 export const affiliateAPI = {
     trackClick: (data: { affiliate_code: string; visitor_key?: string; landing_path?: string; referrer?: string }) =>
@@ -7,6 +7,8 @@ export const affiliateAPI = {
     checkInviteCode: (code: string) => api.get(`/public/affiliate-invite-codes/${encodeURIComponent(code)}/check`),
     open: () => userApi.post('/affiliate/open'),
     dashboard: () => userApi.get('/affiliate/dashboard'),
+    agentApplication: () => userApi.get('/affiliate/application'),
+    applyAgent: (data: AffiliateAgentApplicationPayload) => userApi.post('/affiliate/applications', data),
     reportSummary: (params?: any) => userApi.get('/affiliate/report/summary', { params }),
     reportCommissions: (params?: any) => userApi.get('/affiliate/report/commissions', { params }),
     commissions: (params?: any) => userApi.get('/affiliate/commissions', { params }),
