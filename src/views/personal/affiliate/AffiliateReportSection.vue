@@ -2,8 +2,8 @@
   <div class="theme-personal-card">
     <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
       <div>
-        <h3 class="text-lg font-bold theme-text-primary">我的推广返利报表</h3>
-        <p class="mt-1 text-sm theme-text-muted">仅展示返佣信息，不展示卡密/交付内容。</p>
+        <h3 class="text-lg font-bold theme-text-primary">{{ sectionTitle }}</h3>
+        <p class="mt-1 text-sm theme-text-muted">{{ t('personalCenter.affiliate.report.subtitle') }}</p>
       </div>
       <button
         type="button"
@@ -11,7 +11,7 @@
         class="inline-flex items-center justify-center rounded-lg border theme-btn-secondary px-3 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-60"
         @click="reload"
       >
-        刷新
+        {{ t('personalCenter.affiliate.report.refresh') }}
       </button>
     </div>
 
@@ -38,18 +38,18 @@
         <option :value="AFFILIATE_COMMISSION_STATUS_REJECTED">已失效</option>
       </select>
       <button type="button" class="rounded-xl theme-btn-primary px-4 py-2 text-sm font-bold" @click="reload">
-        查询
+        {{ t('personalCenter.affiliate.report.search') }}
       </button>
     </div>
 
-    <div class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+    <div v-if="mode === 'overview'" class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
       <div v-for="item in kpis" :key="item.label" class="rounded-xl border theme-surface-soft p-3">
         <div class="text-xs theme-text-muted">{{ item.label }}</div>
         <div class="mt-2 font-mono text-lg font-bold theme-text-primary">{{ item.value }}</div>
       </div>
     </div>
 
-    <div class="mt-5 rounded-xl border theme-surface-soft p-4">
+    <div v-if="mode === 'overview'" class="mt-5 rounded-xl border theme-surface-soft p-4">
       <div class="mb-3 text-sm font-bold theme-text-primary">佣金趋势</div>
       <div v-if="summaryLoading" class="h-40 animate-pulse rounded-lg theme-surface-muted" />
       <div v-else-if="trend.length === 0" class="flex h-40 items-center justify-center text-sm theme-text-muted">暂无趋势数据</div>
@@ -65,7 +65,7 @@
       </div>
     </div>
 
-    <div class="mt-5 grid gap-3 md:grid-cols-3">
+    <div v-if="mode === 'overview'" class="mt-5 grid gap-3 md:grid-cols-3">
       <div v-for="item in sourceBreakdown" :key="item.source" class="rounded-xl border theme-surface-soft p-3">
         <div class="flex items-center justify-between gap-3 text-sm">
           <span class="theme-text-secondary">{{ item.label }}</span>
@@ -78,10 +78,10 @@
       </div>
     </div>
 
-    <div class="mt-5">
+    <div v-if="mode === 'orders'" class="mt-5">
       <div class="mb-3 flex items-center justify-between">
-        <h4 class="text-base font-bold theme-text-primary">下游订单返佣明细</h4>
-        <span class="text-xs theme-text-muted">买家已脱敏</span>
+        <h4 class="text-base font-bold theme-text-primary">{{ t('personalCenter.affiliate.report.downstreamTitle') }}</h4>
+        <span class="text-xs theme-text-muted">{{ t('personalCenter.affiliate.report.buyerEmail') }}</span>
       </div>
       <div v-if="rowsLoading" class="space-y-3">
         <div v-for="idx in 3" :key="idx" class="h-24 animate-pulse rounded-xl border theme-surface-muted"></div>
@@ -94,7 +94,7 @@
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div class="font-mono text-xs theme-text-muted">{{ item.order_no }}</div>
-              <div class="mt-1 text-sm theme-text-secondary">买家 {{ item.buyer_masked || '-' }}</div>
+              <div class="mt-1 text-sm theme-text-secondary">买家 {{ item.buyer_email || item.buyer_masked || '-' }}</div>
             </div>
             <div class="text-right">
               <div class="font-mono text-lg font-bold theme-text-primary">{{ item.commission_amount || '0.00' }}</div>
@@ -141,7 +141,7 @@
           class="rounded-lg border theme-btn-secondary px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-40"
           @click="loadRows(pagination.page - 1)"
         >
-          上一页
+          {{ t('personalCenter.affiliate.report.prev') }}
         </button>
         <span class="rounded-full border theme-pill-neutral px-4 py-2 text-sm">
           {{ pagination.page }} / {{ pagination.total_page }}
@@ -151,7 +151,7 @@
           class="rounded-lg border theme-btn-secondary px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-40"
           @click="loadRows(pagination.page + 1)"
         >
-          下一页
+          {{ t('personalCenter.affiliate.report.next') }}
         </button>
       </div>
     </div>
@@ -160,6 +160,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { affiliateAPI } from '../../../api'
 import type { AffiliateReportCommissionData, AffiliateReportData } from '../../../api/types'
 import {
@@ -170,6 +171,13 @@ import {
 } from '../../../constants/affiliate'
 import { useAppStore } from '../../../stores/app'
 
+const props = withDefaults(defineProps<{
+  mode?: 'overview' | 'orders'
+}>(), {
+  mode: 'overview',
+})
+
+const { t } = useI18n()
 const appStore = useAppStore()
 const summaryLoading = ref(false)
 const rowsLoading = ref(false)
@@ -228,6 +236,8 @@ const trend = computed(() => report.value?.trend || [])
 const sourceBreakdown = computed(() => report.value?.source_breakdown || [])
 const maxTrend = computed(() => Math.max(1, ...trend.value.map((item) => toNumber(item.commission_amount))))
 const maxSource = computed(() => Math.max(1, ...sourceBreakdown.value.map((item) => toNumber(item.commission_amount))))
+const mode = computed(() => props.mode)
+const sectionTitle = computed(() => (mode.value === 'orders' ? t('personalCenter.affiliate.report.ordersTitle') : t('personalCenter.affiliate.report.overviewTitle')))
 
 const kpis = computed(() => [
   { label: '总佣金', value: summary.value?.total_commission || '0.00' },

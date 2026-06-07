@@ -117,9 +117,26 @@
       </div>
     </div>
 
-    <AffiliateReportSection v-if="dashboard?.opened" />
-
     <div v-if="dashboard?.opened" class="theme-personal-card">
+      <div class="flex gap-2 overflow-x-auto pb-1">
+        <button
+          v-for="tab in affiliateTabs"
+          :key="tab.key"
+          type="button"
+          class="whitespace-nowrap rounded-xl border px-3 py-2 text-sm font-semibold transition-colors"
+          :class="activeTab === tab.key ? 'theme-btn-primary' : 'theme-btn-secondary'"
+          @click="activeTab = tab.key"
+        >
+          {{ tab.label }}
+        </button>
+      </div>
+    </div>
+
+    <AffiliateReportSection v-if="dashboard?.opened && activeTab === 'overview'" mode="overview" />
+    <AffiliateReportSection v-if="dashboard?.opened && activeTab === 'orders'" mode="orders" />
+    <AffiliateCustomerList v-if="dashboard?.opened && activeTab === 'customers'" />
+
+    <div v-if="dashboard?.opened && activeTab === 'withdraw'" class="theme-personal-card">
       <h3 class="text-lg font-bold theme-text-primary">{{ t('personalCenter.affiliate.withdrawTitle') }}</h3>
       <p class="mt-1 text-sm theme-text-muted">{{ t('personalCenter.affiliate.withdrawSubtitle') }}</p>
       <form class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-4" @submit.prevent="handleApplyWithdraw">
@@ -168,7 +185,7 @@
       </form>
     </div>
 
-    <div v-if="dashboard?.opened" class="theme-personal-card">
+    <div v-if="dashboard?.opened && activeTab === 'commissions'" class="theme-personal-card">
       <div class="mb-4 flex items-center justify-between">
         <h3 class="text-lg font-bold theme-text-primary">{{ t('personalCenter.affiliate.commissionTitle') }}</h3>
         <button
@@ -191,6 +208,7 @@
           <thead class="bg-gray-50/80 text-xs uppercase tracking-wide text-gray-500 dark:bg-white/5 dark:text-gray-400">
             <tr>
               <th class="px-4 py-3 font-semibold">{{ t('personalCenter.affiliate.table.orderNo') }}</th>
+              <th class="px-4 py-3 font-semibold">{{ t('personalCenter.affiliate.table.buyerEmail') }}</th>
               <th class="px-4 py-3 font-semibold">{{ t('personalCenter.affiliate.table.rate') }}</th>
               <th class="px-4 py-3 font-semibold">{{ t('personalCenter.affiliate.table.amount') }}</th>
               <th class="px-4 py-3 font-semibold">{{ t('personalCenter.affiliate.table.status') }}</th>
@@ -200,6 +218,7 @@
           <tbody class="divide-y divide-gray-200 dark:divide-white/10">
             <tr v-for="item in commissions" :key="item.id">
               <td class="px-4 py-3 font-mono text-xs theme-text-primary">{{ item.order?.order_no || '-' }}</td>
+              <td class="px-4 py-3 text-xs theme-text-secondary">{{ item.buyer_email || item.buyer_masked || '-' }}</td>
               <td class="px-4 py-3 font-mono text-xs theme-text-primary">{{ item.rate_percent || '0.00' }}%</td>
               <td class="px-4 py-3 text-xs theme-text-primary">
                 <div class="font-mono">{{ item.commission_amount }}</div>
@@ -261,7 +280,7 @@
       </div>
     </div>
 
-    <div v-if="dashboard?.opened" class="theme-personal-card">
+    <div v-if="dashboard?.opened && activeTab === 'withdraws'" class="theme-personal-card">
       <div class="mb-4 flex items-center justify-between">
         <h3 class="text-lg font-bold theme-text-primary">{{ t('personalCenter.affiliate.withdrawRecordTitle') }}</h3>
         <button
@@ -342,6 +361,7 @@ import {
 } from '../../constants/affiliate'
 import { useAppStore } from '../../stores/app'
 import { pageAlertClass, type PageAlert } from '../../utils/alerts'
+import AffiliateCustomerList from './affiliate/AffiliateCustomerList.vue'
 import AffiliateReportSection from './affiliate/AffiliateReportSection.vue'
 
 const { t } = useI18n()
@@ -355,9 +375,18 @@ const withdrawsLoading = ref(false)
 const dashboard = ref<AffiliateDashboardData | null>(null)
 const agentApplication = ref<AffiliateAgentApplicationData | null>(null)
 const panelAlert = ref<PageAlert | null>(null)
+const activeTab = ref<'overview' | 'orders' | 'customers' | 'commissions' | 'withdraw' | 'withdraws'>('overview')
 
 const commissions = ref<AffiliateCommissionData[]>([])
 const withdraws = ref<AffiliateWithdrawData[]>([])
+const affiliateTabs = [
+  { key: 'overview', label: t('personalCenter.affiliate.tabs.overview') },
+  { key: 'orders', label: t('personalCenter.affiliate.tabs.orders') },
+  { key: 'customers', label: t('personalCenter.affiliate.tabs.customers') },
+  { key: 'commissions', label: t('personalCenter.affiliate.tabs.commissions') },
+  { key: 'withdraw', label: t('personalCenter.affiliate.tabs.withdraw') },
+  { key: 'withdraws', label: t('personalCenter.affiliate.tabs.withdraws') },
+] as const
 
 const commissionItems = (item: AffiliateCommissionData) => Array.isArray(item.commission_items) ? item.commission_items : []
 

@@ -192,6 +192,8 @@ export interface AffiliateCommissionData {
         id: number
         order_no: string
     }
+    buyer_email?: string
+    buyer_masked?: string
     base_amount?: string
     rate_percent?: string
     commission_amount: string
@@ -262,6 +264,7 @@ export interface AffiliateReportCommissionData {
     id: number
     order_id: number
     order_no: string
+    buyer_email?: string
     buyer_masked: string
     order_total_amount: string
     base_amount: string
@@ -279,6 +282,16 @@ export interface AffiliateReportData {
     summary: AffiliateReportSummary
     trend: AffiliateReportTrendPoint[]
     source_breakdown: AffiliateReportSourceBreakdown[]
+}
+
+export interface AffiliateCustomerData {
+    id: number
+    email: string
+    display_name: string
+    registered_at: string
+    last_order_at?: string
+    order_count: number
+    commission_amount: string
 }
 
 export interface AffiliateWithdrawData {

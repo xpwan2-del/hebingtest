@@ -11,6 +11,7 @@ export const affiliateAPI = {
     applyAgent: (data: AffiliateAgentApplicationPayload) => userApi.post('/affiliate/applications', data),
     reportSummary: (params?: any) => userApi.get('/affiliate/report/summary', { params }),
     reportCommissions: (params?: any) => userApi.get('/affiliate/report/commissions', { params }),
+    customers: (params?: any) => userApi.get('/affiliate/customers', { params }),
     commissions: (params?: any) => userApi.get('/affiliate/commissions', { params }),
     withdraws: (params?: any) => userApi.get('/affiliate/withdraws', { params }),
     applyWithdraw: (data: AffiliateWithdrawApplyPayload) =>

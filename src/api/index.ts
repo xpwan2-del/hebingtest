@@ -24,6 +24,7 @@ export type {
     AffiliateAgentApplicationPayload,
     AffiliateDashboardData,
     AffiliateCommissionData,
+    AffiliateCustomerData,
     AffiliateWithdrawData,
     AffiliateWithdrawApplyPayload,
     CreatePaymentPayload,
