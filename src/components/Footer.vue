@@ -89,7 +89,7 @@
       </div>
 
       <div class="border-t theme-border pt-6 text-center text-xs theme-text-muted">
-        &copy; 2026 888tech. All rights reserved.
+        &copy; 2026 Toplenged. All rights reserved.
       </div>
     </div>
   </footer>
@@ -108,7 +108,7 @@ const config = computed(() => appStore.config)
 
 const brandSiteName = computed(() => {
   const siteName = config.value?.brand?.site_name
-  return typeof siteName === 'string' && siteName.trim() ? siteName.trim() : '888tech'
+  return typeof siteName === 'string' && siteName.trim() ? siteName.trim() : 'Toplenged'
 })
 
 const brandDescription = computed(() => {

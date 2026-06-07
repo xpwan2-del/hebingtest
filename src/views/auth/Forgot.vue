@@ -161,7 +161,7 @@ const { t } = useI18n()
 
 const brandSiteName = computed(() => {
   const siteName = String(appStore.config?.brand?.site_name || '').trim()
-  return siteName !== '' ? siteName : '888tech'
+  return siteName !== '' ? siteName : 'Toplenged'
 })
 
 const emailVerificationEnabled = computed(() => appStore.config?.email_verification_enabled !== false)
